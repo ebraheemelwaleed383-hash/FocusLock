@@ -1,11 +1,10 @@
 name: Build APK
 # أثناء التطوير: هذا الـworkflow يبني ويرفع APK كـ artifact فقط، ولا ينشر شيئًا أبدًا (لا عند push ولا عند دفع وسم).
-# لا يوجد مشغّل بوسوم v* عمدًا. النشر العام ممكن فقط عبر وظيفة "publish" المنفصلة، وتشترط معًا:
+# النشر العام ممكن فقط عبر وظيفة "publish" المنفصلة، وتشترط معًا:
 #   (1) تشغيلًا يدويًا (workflow_dispatch) مع publish_release=true،
 #   (2) كتابة PUBLISH في خانة confirm،
-#   (3) متغيّر المستودع ALLOW_PUBLIC_RELEASE=true (Settings > Secrets and variables > Actions > Variables)،
-#   (4) نجاح الاختبارات، وتطابق الإصدار، وعدم وجود إصدار بنفس الاسم.
-# المتغيّر غير مضبوط افتراضيًا، فيبقى النشر مغلقًا حتى تُفعّله أنت عمدًا عند تجهيز الإصدار النهائي (انظر DECISIONS.md).
+#   (3) نجاح الاختبارات، وتطابق الإصدار، وعدم وجود إصدار بنفس الاسم.
+# (قرار المالك: أُزيل شرط المتغيّر ALLOW_PUBLIC_RELEASE لتسهيل النشر؛ يبقى النشر يدويًا ومؤكَّدًا ومشروطًا بنجاح الاختبارات.)
 on:
   push:
     branches: ['**']
@@ -112,7 +111,6 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       inputs.publish_release == true &&
       inputs.confirm == 'PUBLISH' &&
-      vars.ALLOW_PUBLIC_RELEASE == 'true' &&
       needs.build.outputs.tests == 'success'
     runs-on: ubuntu-latest
     permissions:
