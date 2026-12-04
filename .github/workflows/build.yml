@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'نشر إصدار عام (لا يعمل إلا مع confirm=PUBLISH والمتغيّر ALLOW_PUBLIC_RELEASE=true). اتركه مغلقًا للبناء فقط'
+        description: 'نشر إصدار عام (لا يعمل إلا مع confirm=PUBLISH ونجاح الاختبارات). اتركه مغلقًا للبناء فقط'
         type: boolean
         default: false
       confirm:
