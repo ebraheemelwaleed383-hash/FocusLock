@@ -57,7 +57,12 @@ jobs:
         id: tests
         working-directory: FocusLock
         continue-on-error: true
-        run: gradle testLiteDebugUnitTest --no-daemon
+        run: |
+          set -o pipefail
+          gradle testLiteDebugUnitTest --no-daemon 2>&1 | tee "$RUNNER_TEMP/test.log" || {
+            grep -E '^e: ' "$RUNNER_TEMP/test.log" | sed -E 's#file:///.*/app/src/##; s/%/%25/g' | head -40 | while IFS= read -r l; do echo "::error title=Kotlin compile error (tests)::$l"; done
+            exit 1
+          }
       - name: Show failed unit tests (readable summary)
         if: always() && steps.tests.outcome == 'failure'
         working-directory: FocusLock
@@ -74,7 +79,11 @@ jobs:
         working-directory: FocusLock
         run: |
           set -e
-          gradle assembleLiteRelease assembleFullRelease
+          set -o pipefail
+          gradle assembleLiteRelease assembleFullRelease 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            grep -E '^e: ' "$RUNNER_TEMP/build.log" | sed -E 's#file:///.*/app/src/##; s/%/%25/g' | head -40 | while IFS= read -r l; do echo "::error title=Kotlin compile error::$l"; done
+            exit 1
+          }
           cp app/build/outputs/apk/lite/release/app-lite-release.apk ../StayFocused.apk
           cp app/build/outputs/apk/full/release/app-full-release.apk ../StayFocused-Full.apk
       - name: Re-sign with key rotation (keeps existing users and their data)
