@@ -59,7 +59,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          gradle testLiteDebugUnitTest --no-daemon 2>&1 | tee "$RUNNER_TEMP/test.log" || {
+          gradle testDebugUnitTest --no-daemon 2>&1 | tee "$RUNNER_TEMP/test.log" || {
             grep -E '^e: ' "$RUNNER_TEMP/test.log" | sed -E 's#file:///.*/app/src/##; s/%/%25/g' | head -40 | while IFS= read -r l; do echo "::error title=Kotlin compile error (tests)::$l"; done
             exit 1
           }
@@ -75,17 +75,19 @@ jobs:
                       msg = (fl.get('message') or '').replace('%', '%25').replace('\r', '').replace('\n', ' ')[:300]
                       print("::error title=Test failed::%s.%s: %s" % (tc.get('classname'), tc.get('name'), msg))
           PY
-      - name: Build both editions (release only)
+      - name: Build release APK
         working-directory: FocusLock
         run: |
           set -e
           set -o pipefail
-          gradle assembleLiteRelease assembleFullRelease 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+          gradle assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log" || {
             grep -E '^e: ' "$RUNNER_TEMP/build.log" | sed -E 's#file:///.*/app/src/##; s/%/%25/g' | head -40 | while IFS= read -r l; do echo "::error title=Kotlin compile error::$l"; done
             exit 1
           }
-          cp app/build/outputs/apk/lite/release/app-lite-release.apk ../StayFocused.apk
-          cp app/build/outputs/apk/full/release/app-full-release.apk ../StayFocused-Full.apk
+          # Lite أُلغيت: نسخة واحدة. الملفان متطابقان: StayFocused-Full.apk للتحديث الحالي، وStayFocused.apk
+          # حتى تتحدّث أجهزة Lite القديمة (محدّثها يبحث عن اسم بلا Full) إلى النسخة الكاملة فوق نفس الحزمة والتوقيع
+          cp app/build/outputs/apk/release/app-release.apk ../StayFocused-Full.apk
+          cp app/build/outputs/apk/release/app-release.apk ../StayFocused.apk
       - name: Re-sign with key rotation (keeps existing users and their data)
         if: env.FL_KEYSTORE != ''
         run: |
