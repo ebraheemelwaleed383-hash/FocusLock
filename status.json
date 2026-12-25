@@ -1,5 +1,5 @@
 {
-  "maintenance": false,
-  "message_ar": "",
-  "message_en": ""
+  "maintenance": true,
+  "message_ar": "بنصلّح مشكلة وراجعين قريب",
+  "message_en": "We're fixing an issue, back soon"
 }
