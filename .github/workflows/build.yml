@@ -8,6 +8,7 @@ name: Build APK
 on:
   push:
     branches: ['**']
+    paths-ignore: ['status.json']
   workflow_dispatch:
     inputs:
       publish_release:
